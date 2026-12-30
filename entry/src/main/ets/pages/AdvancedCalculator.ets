@@ -2972,9 +2972,12 @@ struct AdvancedCalculatorPage {
       const uris = await documentPicker.save(documentSaveOptions);
       
       if (uris && uris.length > 0) {
-        const file = fs.openSync(uris[0], fs.OpenMode.WRITE_ONLY | fs.OpenMode.CREATE);
-        fs.writeSync(file.fd, jsonData);
-        fs.closeSync(file);
+        const file: fs.File = await fs.open(uris[0], fs.OpenMode.WRITE_ONLY | fs.OpenMode.CREATE);
+        try {
+          await fs.write(file.fd, jsonData);
+        } finally {
+          await fs.close(file);
+        }
         
         console.info(`数据已导出到: ${uris[0]}`);
         

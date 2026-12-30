@@ -140,11 +140,14 @@ export struct UnitSunshineTable {
 
         // 表格内容 - 使用List垂直滚动
         List() {
-          ForEach(this.getFilteredAndSortedData(), (item: UnitSunshineData, index: number) => {
-            ListItem() {
-              this.buildTableRow(item, index)
-            }
-          })
+          Repeat<UnitSunshineData>(this.getFilteredAndSortedData())
+            .each((row: RepeatItem<UnitSunshineData>) => {
+              ListItem() {
+                this.buildTableRow(row)
+              }
+            })
+            .key((item: UnitSunshineData) => `${item.buildingId}-${item.floor}-${item.unitIndex}`)
+            .virtualScroll()
         }
         .width('100%')
         .layoutWeight(1)
@@ -162,59 +165,59 @@ export struct UnitSunshineTable {
   }
 
   @Builder
-  buildTableRow(item: UnitSunshineData, index: number) {
+  buildTableRow(row: RepeatItem<UnitSunshineData>) {
     Row() {
-      Text(`${item.floor}F`)
+      Text(`${row.item.floor}F`)
         .width('12%')
         .fontSize(12)
         .textAlign(TextAlign.Center)
 
-      Text(`${item.unitIndex + 1}`)
+      Text(`${row.item.unitIndex + 1}`)
         .width('12%')
         .fontSize(12)
         .textAlign(TextAlign.Center)
 
-      Text(`${item.winterSolsticeSunshine.toFixed(1)}h`)
+      Text(`${row.item.winterSolsticeSunshine.toFixed(1)}h`)
         .width('15%')
         .fontSize(12)
         .textAlign(TextAlign.Center)
-        .fontColor(item.winterSolsticeSunshine >= 2 ? Color.Green : Color.Red)
+        .fontColor(row.item.winterSolsticeSunshine >= 2 ? Color.Green : Color.Red)
 
-      Text(`${item.greatColdSunshine.toFixed(1)}h`)
+      Text(`${row.item.greatColdSunshine.toFixed(1)}h`)
         .width('15%')
         .fontSize(12)
         .textAlign(TextAlign.Center)
 
-      Text(`${item.averageDailySunshine.toFixed(1)}h`)
+      Text(`${row.item.averageDailySunshine.toFixed(1)}h`)
         .width('13%')
         .fontSize(12)
         .textAlign(TextAlign.Center)
 
       // 评分列 - 可点击查看详情
       Row() {
-        Text(this.getRatingBadge(item))
+        Text(this.getRatingBadge(row.item))
           .fontSize(11)
           .fontWeight(FontWeight.Bold)
           .fontColor(Color.White)
           .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-          .backgroundColor(this.getRatingColor(item))
+          .backgroundColor(this.getRatingColor(row.item))
           .borderRadius(3)
       }
       .width('18%')
       .justifyContent(FlexAlign.Center)
       .onClick(() => {
-        this.showUnitRatingDetail(item);
+        this.showUnitRatingDetail(row.item);
       })
 
-      Text(item.meetsStandard() ? '✓' : '✗')
+      Text(row.item.meetsStandard() ? '✓' : '✗')
         .width('15%')
         .fontSize(14)
         .textAlign(TextAlign.Center)
-        .fontColor(item.meetsStandard() ? Color.Green : Color.Red)
+        .fontColor(row.item.meetsStandard() ? Color.Green : Color.Red)
     }
     .width('100%')
     .height(45)
-    .backgroundColor(index % 2 === 0 ? $r('app.color.card_background') : $r('app.color.input_background'))
+    .backgroundColor((row.index ?? 0) % 2 === 0 ? $r('app.color.card_background') : $r('app.color.input_background'))
   }
 
   @Builder
